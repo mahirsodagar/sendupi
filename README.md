@@ -10,8 +10,39 @@
 
 ---
 
+## Running it yourself
+
+```sh
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python main.py                # dev server on http://localhost:5000
+./start.sh                    # production (gunicorn, honours $PORT)
+```
+
+Or with Docker:
+
+```sh
+docker build -t upayi . && docker run -p 5000:5000 upayi
+```
+
+Run the tests with `pip install -r requirements-dev.txt && pytest`.
+
+### Link format
+
+| URL | Result |
+| --- | --- |
+| `/<upi-id>` | Payment page and QR, payer chooses the amount |
+| `/<upi-id>/<amount>` | Fixed amount (rupees, up to two decimals) |
+| `/<upi-id>/<amount>?tn=Order+42` | Adds a transaction note shown in the UPI app |
+| `/<upi-id>?pn=My+Shop` | Overrides the payee name shown in the UPI app |
+| `/qr/<upi-id>/<amount>` | The bare QR as a PNG (same `tn`/`pn` options) |
+
+Set `UPAYI_PAYEE_NAME` to change the default payee name (`UPAYI`). Nothing is stored server-side; QR codes are generated in memory per request.
+
+---
+
 <div align="center">
-  <img src="https://telegra.ph/file/2f094c81af60c83f28f84.png" />
+  <img src="static/img/hero.png" width="180" />
   <h2><b>Features</b></h2>
   <p style="font-size:20px">
   100% Free :heart_eyes:<br>
