@@ -31,13 +31,25 @@
                 <input type="text" placeholder="Enter your UPI ID" id="upiid" autocomplete="off" autocapitalize="none" spellcheck="false" required>
                 <input type="number" step="0.01" min="1" max="100000" placeholder="Enter Amount (Optional)" id="amountid">
                 <input type="text" placeholder="Payment note (Optional)" id="noteid" maxlength="50">
-                <input type="text" placeholder="Get your UPI Link" id="upilink" hidden readonly onclick="this.select()">
-                <button type="submit"><span id="myTooltip">Create and Copy Link</span></button>
-                <br><br>
-                <a id="openlink" hidden><button type="button" class="secondary">Open payment page</button></a>
-                <br><br>
-                <a href="/addfi.55550126200441@fbl"><button type="button" class="secondary"><span>Donate</span></button></a>
+                <button type="submit"><span id="myTooltip">Create Link &amp; QR</span></button>
+                <p class="error" id="formerror" hidden></p>
             </form>
+
+            <div class="result" id="result" hidden>
+                <img class="qr" id="resultqr" width="240" height="240" alt="Your UPI QR code">
+                <a id="resultlink" class="result-link" target="_blank" rel="noopener"></a>
+                <div class="pay-btn">
+                    <button type="button" id="copybtn" onclick="copyLink()">Copy Link</button>
+                    <br><br>
+                    <a id="openlink" target="_blank" rel="noopener"><button type="button" class="secondary">Open Payment Page</button></a>
+                    <br><br>
+                    <a id="downloadlink" download><button type="button" class="secondary">Download QR</button></a>
+                </div>
+            </div>
+
+            <div class="pay-btn donate">
+                <a href="/addfi.55550126200441@fbl"><button type="button" class="secondary"><span>Donate</span></button></a>
+            </div>
         </div>
 
         <div class="desc link"><a href="https://github.com/cyberboysumanjay/upayi">Made with <span class="love">❤️</span> by Sumanjay</a></div>
@@ -48,41 +60,62 @@
         var upiid = document.getElementById("upiid");
         var amountid = document.getElementById("amountid");
         var noteid = document.getElementById("noteid");
-        var upilink = document.getElementById("upilink");
+        var formerror = document.getElementById("formerror");
+        var result = document.getElementById("result");
+        var resultqr = document.getElementById("resultqr");
+        var resultlink = document.getElementById("resultlink");
         var openlink = document.getElementById("openlink");
-        var tooltip = document.getElementById("myTooltip");
+        var downloadlink = document.getElementById("downloadlink");
+        var copybtn = document.getElementById("copybtn");
         document.getElementById("baseurl").textContent = baseUrl;
 
         var UPI_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{1,254}@[A-Za-z][A-Za-z0-9]{1,63}$/;
+        var currentUrl = "";
 
         function getLink() {
             var id = upiid.value.trim();
             if (!UPI_ID_RE.test(id)) {
-                tooltip.textContent = "Invalid UPI ID Entered";
+                formerror.textContent = "That doesn't look like a valid UPI ID (e.g. name@bank).";
+                formerror.hidden = false;
+                result.hidden = true;
                 return;
             }
-            var url = baseUrl + "/" + encodeURIComponent(id);
+            formerror.hidden = true;
+
+            var path = "/" + id;
             var amount = parseFloat(amountid.value);
             if (!isNaN(amount) && amount > 0) {
-                url += "/" + amount.toFixed(2).replace(/\.00$/, "");
+                path += "/" + amount.toFixed(2).replace(/\.00$/, "");
             }
+            var query = "";
             var note = noteid.value.trim();
             if (note) {
-                url += "?tn=" + encodeURIComponent(note);
+                query = "?tn=" + encodeURIComponent(note);
             }
-            upilink.value = url;
-            upilink.hidden = false;
-            openlink.href = url;
-            openlink.hidden = false;
-            if (navigator.clipboard) {
-                navigator.clipboard.writeText(url).then(function () {
-                    tooltip.textContent = "Copied to Clipboard!";
-                }, function () {
-                    tooltip.textContent = "Link created";
-                });
-            } else {
-                tooltip.textContent = "Link created";
+
+            currentUrl = baseUrl + path + query;
+            resultlink.textContent = currentUrl;
+            resultlink.href = currentUrl;
+            openlink.href = currentUrl;
+            resultqr.src = "/qr" + path + ".svg" + query;
+            downloadlink.href = "/qr" + path + ".png" + query;
+            downloadlink.download = id.replace(/[^A-Za-z0-9]+/g, "-") + (amount > 0 ? "-" + amount : "") + "-qr.png";
+            copybtn.textContent = "Copy Link";
+            result.hidden = false;
+            result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function copyLink() {
+            if (!navigator.clipboard) {
+                copybtn.textContent = "Select the link above to copy";
+                return;
             }
+            navigator.clipboard.writeText(currentUrl).then(function () {
+                copybtn.textContent = "Copied!";
+                setTimeout(function () { copybtn.textContent = "Copy Link"; }, 2000);
+            }, function () {
+                copybtn.textContent = "Select the link above to copy";
+            });
         }
     </script>
 </body>
