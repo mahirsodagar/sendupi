@@ -1,5 +1,5 @@
 {
-    "name": "UPAYI",
+    "name": "sendupi",
     "version": 2,
     "builds": [{
         "src": "*.py",

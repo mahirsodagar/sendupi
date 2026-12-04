@@ -1,8 +1,8 @@
-# UPAYI API Reference
+# SendUPI API Reference
 
-UPAYI exposes a small HTTP API for building UPI payment links and QR codes from your own app, without using the built-in web pages. No authentication, no API key, no server-side storage. Every response is computed from the request.
+SendUPI exposes a small HTTP API for building UPI payment links and QR codes from your own app, without using the built-in web pages. No authentication, no API key, no server-side storage. Every response is computed from the request.
 
-Base URL in the examples below is `https://your-host`. Replace it with wherever you deploy UPAYI (for local development, `http://localhost:5000`).
+Base URL in the examples below is `https://your-host`. Replace it with wherever you deploy SendUPI (for local development, `http://localhost:5000`).
 
 ## Contents
 
@@ -33,9 +33,9 @@ curl "https://your-host/api/link?pa=shop@ybl&am=250&tn=Order+42"
   "upi_id": "shop@ybl",
   "amount": 250.0,
   "currency": "INR",
-  "payee_name": "UPAYI",
+  "payee_name": "SendUPI",
   "note": "Order 42",
-  "upi_uri": "upi://pay?pa=shop%40ybl&pn=UPAYI&cu=INR&am=250.00&tn=Order+42",
+  "upi_uri": "upi://pay?pa=shop%40ybl&pn=SendUPI&cu=INR&am=250.00&tn=Order+42",
   "page_url": "https://your-host/shop@ybl/250.00?tn=Order+42",
   "qr_png_url": "https://your-host/qr/shop@ybl/250.00.png?tn=Order+42",
   "qr_svg_url": "https://your-host/qr/shop@ybl/250.00.svg?tn=Order+42"
@@ -59,7 +59,7 @@ Access-Control-Allow-Headers: Content-Type
 Access-Control-Max-Age: 86400
 ```
 
-By default every origin is allowed. To restrict it, set the `UPAYI_CORS_ORIGINS` environment variable on the server to a comma-separated list, e.g. `https://app.example.com,http://localhost:3000`. Origins not in the list get no `Access-Control-Allow-Origin` header and the browser blocks the response.
+By default every origin is allowed. To restrict it, set the `SENDUPI_CORS_ORIGINS` environment variable on the server to a comma-separated list, e.g. `https://app.example.com,http://localhost:3000`. Origins not in the list get no `Access-Control-Allow-Origin` header and the browser blocks the response.
 
 Preflight `OPTIONS /api/link` returns `204 No Content` with the headers above.
 
@@ -89,7 +89,7 @@ Builds a payment link, the UPI deep link, and QR image URLs for a UPI ID.
 | --- | --- | --- | --- | --- |
 | `pa` | `upi_id` | string | yes | The payee's UPI ID / VPA, e.g. `shop@ybl`, `9876543210@paytm`. See [validation rules](#validation-rules). |
 | `am` | `amount` | number or numeric string | no | Amount in rupees. Must be greater than `0` and at most `100000`. Rounded to two decimals. Omit to let the payer choose the amount in their app. |
-| `pn` | `payee_name` | string | no | Payee name shown in the payer's UPI app. 1 to 50 characters; letters, digits, space, `.`, `_`, `-`. Defaults to the server's `UPAYI_PAYEE_NAME` (`UPAYI`). |
+| `pn` | `payee_name` | string | no | Payee name shown in the payer's UPI app. 1 to 50 characters; letters, digits, space, `.`, `_`, `-`. Defaults to the server's `SENDUPI_PAYEE_NAME` (`SendUPI`). |
 | `tn` | `note` | string | no | Transaction note shown in the payer's UPI app and on the payment page. Same character rules as `pn`. |
 | `inline` | | `png` or `svg` | no | Embed the QR image in the response body so you don't need a second request. See [inline](#inline-qr). |
 
@@ -108,7 +108,7 @@ A `pn` or `tn` that fails validation is silently dropped rather than rejected, s
 | `payee_name` | string | Name that will appear in the payer's app. |
 | `note` | string or `null` | Transaction note, or `null` if none. |
 | `upi_uri` | string | The `upi://pay?...` deep link. Opens the payer's UPI app on Android and iOS. Parameters are percent-encoded. |
-| `page_url` | string | Absolute URL of the hosted UPAYI payment page for this link (QR, Pay Now, Download, Copy). |
+| `page_url` | string | Absolute URL of the hosted SendUPI payment page for this link (QR, Pay Now, Download, Copy). |
 | `qr_png_url` | string | Absolute URL of the QR as PNG with the rupee logo in the centre. |
 | `qr_svg_url` | string | Absolute URL of the QR as SVG (no logo). Scales crisply at any size. |
 | `qr_png_base64` | string | Only when `inline=png`. A `data:image/png;base64,...` URL usable directly in `<img src>`. |
@@ -149,9 +149,9 @@ curl "https://your-host/api/link?pa=shop@ybl"
   "upi_id": "shop@ybl",
   "amount": null,
   "currency": "INR",
-  "payee_name": "UPAYI",
+  "payee_name": "SendUPI",
   "note": null,
-  "upi_uri": "upi://pay?pa=shop%40ybl&pn=UPAYI&cu=INR",
+  "upi_uri": "upi://pay?pa=shop%40ybl&pn=SendUPI&cu=INR",
   "page_url": "https://your-host/shop@ybl",
   "qr_png_url": "https://your-host/qr/shop@ybl.png",
   "qr_svg_url": "https://your-host/qr/shop@ybl.svg"
@@ -441,8 +441,8 @@ Server-side environment variables that affect the API:
 
 | Variable | Default | Effect |
 | --- | --- | --- |
-| `UPAYI_PAYEE_NAME` | `UPAYI` | Default `pn` when the request doesn't supply one. |
-| `UPAYI_CORS_ORIGINS` | `*` | Comma-separated list of origins allowed on `/api/*` and `/qr/*`. |
+| `SENDUPI_PAYEE_NAME` | `SendUPI` | Default `pn` when the request doesn't supply one. |
+| `SENDUPI_CORS_ORIGINS` | `*` | Comma-separated list of origins allowed on `/api/*` and `/qr/*`. |
 | `PORT` | `5000` | Listening port (used by `start.sh` and the Dockerfile). |
 
 There is no rate limiting built in. If you expose the API publicly, put it behind a reverse proxy or CDN that can rate-limit `/api/` and `/qr/`.

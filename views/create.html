@@ -2,28 +2,26 @@
 <html lang="en">
 
 <head>
-    <!-- Coded by Sumanjay @cyberboysumanjay on 5th August 2020 -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="author" content="Sumanjay">
     <meta name="description" content="Create a shareable payment link and QR code for your UPI ID.">
     <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}" type="image/png" />
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}" />
-    <title>UPI Link Generator</title>
+    <title>SendUPI · UPI Link Generator</title>
 </head>
 
 <body>
     <main class="card">
         <div class="banner2">
-            <img height="180" width="180" alt="UPAYI" src="{{ url_for('static', filename='img/hero.png') }}">
+            <img height="180" width="180" alt="SendUPI" src="{{ url_for('static', filename='img/hero.png') }}">
         </div>
         <h2 class="create-name">Create shareable UPI Payment links!</h2>
 
         {% if error %}<p class="error">{{ error }}</p>{% endif %}
 
         <p class="create">Just add your UPI ID here<br>
-            <b><span id="baseurl">https://upayi.ml</span>/&lt;your-upi-id&gt;/&lt;amount&gt;</b><br><br>
+            <b><span id="baseurl"></span>/&lt;your-upi-id&gt;/&lt;amount&gt;</b><br><br>
             Or,<br><b>Use our UPI Link Generator Tool</b>
         </p>
         <div class="actions">
@@ -49,7 +47,7 @@
 
         </div>
 
-        <div class="desc link"><a href="https://github.com/cyberboysumanjay/upayi">Made with <span class="love">❤️</span> by Sumanjay</a></div>
+        <div class="desc">SendUPI · Free, instant, nothing stored</div>
     </main>
 
     <script>

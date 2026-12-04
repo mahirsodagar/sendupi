@@ -18,7 +18,7 @@ def client():
 
 # --- pure helpers -----------------------------------------------------------
 
-@pytest.mark.parametrize("vpa", ["sumanjay@ibl", "9876543210@ybl", "a.b-c_d@okaxis", "addfi.55550126200441@fbl"])
+@pytest.mark.parametrize("vpa", ["demo@ybl", "9876543210@ybl", "a.b-c_d@okaxis", "merchant.12345@fbl"])
 def test_valid_upi_ids(vpa):
     assert main.is_valid_upi_id(vpa)
 
@@ -63,23 +63,23 @@ def test_homepage(client):
 
 
 def test_payment_page_without_amount(client):
-    r = client.get("/sumanjay@ibl")
+    r = client.get("/demo@ybl")
     assert r.status_code == 200
     assert b"Paying to" in r.data
-    assert b'href="upi://pay?pa=sumanjay%40ibl&amp;pn=UPAYI&amp;cu=INR"' in r.data
-    assert b'src="/qr/sumanjay@ibl"' in r.data
+    assert b'href="upi://pay?pa=demo%40ybl&amp;pn=SendUPI&amp;cu=INR"' in r.data
+    assert b'src="/qr/demo@ybl"' in r.data
 
 
 def test_payment_page_with_amount_and_note(client):
-    r = client.get("/sumanjay@ibl/250?tn=Chai&pn=Tea%20Stall")
+    r = client.get("/demo@ybl/250?tn=Chai&pn=Tea%20Stall")
     assert r.status_code == 200
     assert "Paying ₹250.00".encode() in r.data
     assert b"am=250.00" in r.data and b"tn=Chai" in r.data and b"pn=Tea+Stall" in r.data
-    assert b"/qr/sumanjay@ibl/250.00?" in r.data
+    assert b"/qr/demo@ybl/250.00?" in r.data
 
 
 def test_payment_page_ignores_bad_amount(client):
-    r = client.get("/sumanjay@ibl/abc")
+    r = client.get("/demo@ybl/abc")
     assert r.status_code == 200
     assert b"Paying to" in r.data and b"am=" not in r.data
 
@@ -98,7 +98,7 @@ def test_non_upi_path_shows_builder(client):
 
 
 def test_qr_route(client):
-    r = client.get("/qr/sumanjay@ibl/10")
+    r = client.get("/qr/demo@ybl/10")
     assert r.status_code == 200
     assert r.mimetype == "image/png"
     assert r.data[:8] == b"\x89PNG\r\n\x1a\n"
@@ -121,15 +121,15 @@ def test_healthz(client):
 # --- JSON API ---------------------------------------------------------------
 
 def test_api_link_get(client):
-    r = client.get("/api/link?pa=sumanjay@ibl&am=250&tn=Chai&pn=Tea%20Stall")
+    r = client.get("/api/link?pa=demo@ybl&am=250&tn=Chai&pn=Tea%20Stall")
     assert r.status_code == 200
     d = r.get_json()
-    assert d["ok"] and d["upi_id"] == "sumanjay@ibl" and d["amount"] == 250.0
+    assert d["ok"] and d["upi_id"] == "demo@ybl" and d["amount"] == 250.0
     assert d["payee_name"] == "Tea Stall" and d["note"] == "Chai"
-    assert d["upi_uri"] == "upi://pay?pa=sumanjay%40ibl&pn=Tea+Stall&cu=INR&am=250.00&tn=Chai"
-    assert d["page_url"].endswith("/sumanjay@ibl/250.00?pn=Tea+Stall&tn=Chai")
-    assert d["qr_png_url"].endswith("/qr/sumanjay@ibl/250.00.png?pn=Tea+Stall&tn=Chai")
-    assert d["qr_svg_url"].endswith("/qr/sumanjay@ibl/250.00.svg?pn=Tea+Stall&tn=Chai")
+    assert d["upi_uri"] == "upi://pay?pa=demo%40ybl&pn=Tea+Stall&cu=INR&am=250.00&tn=Chai"
+    assert d["page_url"].endswith("/demo@ybl/250.00?pn=Tea+Stall&tn=Chai")
+    assert d["qr_png_url"].endswith("/qr/demo@ybl/250.00.png?pn=Tea+Stall&tn=Chai")
+    assert d["qr_svg_url"].endswith("/qr/demo@ybl/250.00.svg?pn=Tea+Stall&tn=Chai")
     assert "qr_png_base64" not in d
 
 

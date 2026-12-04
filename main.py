@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""UPAYI: turn any UPI ID into a shareable payment link and QR code."""
+"""SendUPI: turn any UPI ID into a shareable payment link and QR code."""
 
 import base64
 import io
@@ -16,7 +16,7 @@ from qrcode.image.svg import SvgPathImage
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOGO_PATH = os.path.join(BASE_DIR, "logo.jpg")
 
-DEFAULT_PAYEE_NAME = os.environ.get("UPAYI_PAYEE_NAME", "UPAYI")
+DEFAULT_PAYEE_NAME = os.environ.get("SENDUPI_PAYEE_NAME", "SendUPI")
 MAX_AMOUNT = 100000.0  # NPCI per-transaction ceiling for most UPI apps.
 
 # NPCI VPA format: handle@psp, e.g. name@okaxis or 9876543210@ybl.
@@ -25,7 +25,7 @@ UPI_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{1,254}@[A-Za-z][A-Za-z0-9]{1
 TEXT_RE = re.compile(r"^[A-Za-z0-9 ._-]{1,50}$")
 
 # Comma-separated list of allowed origins for /api and /qr, or "*" (default).
-CORS_ORIGINS = [o.strip() for o in os.environ.get("UPAYI_CORS_ORIGINS", "*").split(",") if o.strip()]
+CORS_ORIGINS = [o.strip() for o in os.environ.get("SENDUPI_CORS_ORIGINS", "*").split(",") if o.strip()]
 
 app = Flask(__name__, template_folder="views", static_folder="static")
 app.secret_key = os.environ.get("SECRET", os.urandom(24))

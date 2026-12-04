@@ -2,15 +2,13 @@
 <html lang="en">
 
 <head>
-    <!-- Coded by Sumanjay @cyberboysumanjay on 5th August 2020 -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="author" content="Sumanjay">
     <meta name="description" content="Pay {{ id }} via UPI">
     <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}" type="image/png" />
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/style.css') }}" />
-    <title>Pay {{ id }}{% if amount %} · ₹{{ amount_display }}{% endif %} · UPI Link</title>
+    <title>Pay {{ id }}{% if amount %} · ₹{{ amount_display }}{% endif %} · SendUPI</title>
 </head>
 
 <body>
@@ -42,7 +40,7 @@
             </div>
         </div>
 
-        <div class="desc link"><a href="https://github.com/cyberboysumanjay/upayi">Made with <span class="love">❤️</span> by Sumanjay</a></div>
+        <div class="desc"><a href="/">SendUPI</a> · Free, instant, nothing stored</div>
     </main>
 
     <script>
