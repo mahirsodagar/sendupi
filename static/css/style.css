@@ -221,10 +221,6 @@ a:active {
     width: 100%;
 }
 
-.donate {
-    margin-top: 1.25rem;
-}
-
 input {
     width: 100%;
     color: var(--text);
