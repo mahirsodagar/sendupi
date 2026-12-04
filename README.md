@@ -39,6 +39,84 @@ Run the tests with `pip install -r requirements-dev.txt && pytest`.
 
 Set `UPAYI_PAYEE_NAME` to change the default payee name (`UPAYI`). Nothing is stored server-side; QR codes are generated in memory per request.
 
+### JSON API
+
+Full reference with every parameter and response field: **[API.md](API.md)**.
+
+Use the API from your own frontend instead of the built-in pages. CORS is enabled on `/api/*` and `/qr/*` for every origin by default; set `UPAYI_CORS_ORIGINS=https://app.example.com,http://localhost:3000` to restrict it.
+
+**`GET /api/link`** or **`POST /api/link`** (JSON or form body)
+
+| Param | Alias | Required | Meaning |
+| --- | --- | --- | --- |
+| `pa` | `upi_id` | yes | UPI ID / VPA, e.g. `shop@ybl` |
+| `am` | `amount` | no | Amount in rupees, `0.01` to `100000` |
+| `pn` | `payee_name` | no | Payee name shown in the UPI app (max 50 chars) |
+| `tn` | `note` | no | Transaction note (max 50 chars) |
+| `inline` | | no | `png` adds `qr_png_base64` (data URL); `svg` adds `qr_svg` (markup) |
+
+```sh
+curl "https://your-host/api/link?pa=shop@ybl&am=250&tn=Order+42"
+```
+
+```json
+{
+  "ok": true,
+  "upi_id": "shop@ybl",
+  "amount": 250.0,
+  "currency": "INR",
+  "payee_name": "UPAYI",
+  "note": "Order 42",
+  "upi_uri": "upi://pay?pa=shop%40ybl&pn=UPAYI&cu=INR&am=250.00&tn=Order+42",
+  "page_url": "https://your-host/shop@ybl/250.00?tn=Order+42",
+  "qr_png_url": "https://your-host/qr/shop@ybl/250.00.png?tn=Order+42",
+  "qr_svg_url": "https://your-host/qr/shop@ybl/250.00.svg?tn=Order+42"
+}
+```
+
+Errors come back as `{"ok": false, "error": "..."}` with a 400 status.
+
+Other endpoints:
+
+- `GET /api/validate?pa=<upi-id>` → `{"ok": true, "valid": true|false}`
+- `GET /qr/<upi-id>[/<amount>].png` → PNG with logo (default when no suffix)
+- `GET /qr/<upi-id>[/<amount>].svg` → plain SVG, scales crisply at any size
+- `GET /healthz`
+
+**React example**
+
+```jsx
+import { useEffect, useState } from "react";
+
+const API = "https://your-host";
+
+export function UpiPay({ upiId, amount, note }) {
+  const [link, setLink] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams({ pa: upiId });
+    if (amount) params.set("am", amount);
+    if (note) params.set("tn", note);
+    fetch(`${API}/api/link?${params}`)
+      .then((r) => r.json())
+      .then((d) => (d.ok ? setLink(d) : setError(d.error)))
+      .catch((e) => setError(e.message));
+  }, [upiId, amount, note]);
+
+  if (error) return <p>{error}</p>;
+  if (!link) return <p>Loading…</p>;
+  return (
+    <div>
+      <img src={link.qr_svg_url} width={240} height={240} alt={`Pay ${link.upi_id}`} />
+      <a href={link.upi_uri}>Pay {link.amount ? `₹${link.amount}` : "now"}</a>
+    </div>
+  );
+}
+```
+
+The `upi://` link only opens on a phone with a UPI app installed; on desktop, show the QR instead.
+
 ---
 
 <div align="center">
